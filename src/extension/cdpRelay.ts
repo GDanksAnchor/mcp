@@ -29,7 +29,6 @@ import debug from 'debug';
 import * as playwright from 'playwright';
 import { httpAddressToString, startHttpServer } from '../transport.js';
 // @ts-ignore
-const { registry } = await import('playwright-core/lib/server/registry/index');
 
 import type { BrowserContextFactory } from '../browserContextFactory.js';
 import type websocket from 'ws';
@@ -68,30 +67,24 @@ export class CDPRelayServer {
   private _nextSessionId: number = 1;
   private _extensionConnectionPromise: Promise<void>;
   private _extensionConnectionResolve: (() => void) | null = null;
-
   constructor(server: http.Server, browserChannel: string) {
     this._wsHost = httpAddressToString(server.address()).replace(/^http/, 'ws');
     this._browserChannel = browserChannel;
-
     const uuid = crypto.randomUUID();
     this._cdpPath = `/cdp/${uuid}`;
     this._extensionPath = `/extension/${uuid}`;
-
     this._extensionConnectionPromise = new Promise(resolve => {
       this._extensionConnectionResolve = resolve;
     });
     this._wss = new WebSocketServer({ server });
     this._wss.on('connection', this._onConnection.bind(this));
   }
-
   cdpEndpoint() {
     return `${this._wsHost}${this._cdpPath}`;
   }
-
   extensionEndpoint() {
     return `${this._wsHost}${this._extensionPath}`;
   }
-
   async ensureExtensionConnectionForMCPContext(clientInfo: { name: string, version: string }) {
     debugLogger('Ensuring extension connection for MCP context');
     if (this._extensionConnection)
@@ -101,7 +94,6 @@ export class CDPRelayServer {
     await this._extensionConnectionPromise;
     debugLogger('Extension connection established');
   }
-
   private async _connectBrowser(clientInfo: { name: string, version: string }) {
     const mcpRelayEndpoint = `${this._wsHost}${this._extensionPath}`;
     // Need to specify "key" in the manifest.json to make the id stable when loading from file.
@@ -109,6 +101,7 @@ export class CDPRelayServer {
     url.searchParams.set('mcpRelayUrl', mcpRelayEndpoint);
     url.searchParams.set('client', JSON.stringify(clientInfo));
     const href = url.toString();
+    const { registry } = await import('playwright-core/lib/server/registry/index');
     const executableInfo = registry.findExecutable(this._browserChannel);
     if (!executableInfo)
       throw new Error(`Unsupported channel: "${this._browserChannel}"`);

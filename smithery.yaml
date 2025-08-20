@@ -1,7 +1,4 @@
-runtime: "container"
-build:
-  dockerfile: "Dockerfile"           # Path to your Dockerfile
-  dockerBuildPath: "."               # Docker build context
+runtime: "typescript"
 startCommand:
   type: "http"
   configSchema:                      # Optional: Define configuration schema
