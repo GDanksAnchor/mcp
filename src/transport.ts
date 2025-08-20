@@ -96,8 +96,12 @@ async function handleStreamable(server: Server, req: http.IncomingMessage, res: 
     return;
   }
 
-  res.statusCode = 400;
-  res.end('Invalid request');
+  if (req.method === 'OPTIONS') {
+    console.error('in OPTIONS');
+    res.statusCode = 204;
+    res.end();
+    return;
+  }
 }
 
 export async function startHttpServer(config: { host?: string, port?: number }): Promise<http.Server> {
@@ -117,6 +121,11 @@ export function startHttpTransport(httpServer: http.Server, mcpServer: Server) {
   const sseSessions = new Map();
   const streamableSessions = new Map();
   httpServer.on('request', async (req, res) => {
+    // Add CORS headers to all responses
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS, DELETE');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, mcp-session-id, mcp-protocol-version');
+    res.setHeader('Access-Control-Expose-Headers', 'Mcp-Session-Id, mcp-protocol-version');
     const url = new URL(`http://localhost${req.url}`);
     if (url.pathname.startsWith('/sse'))
       await handleSSE(mcpServer, req, res, url, sseSessions);
