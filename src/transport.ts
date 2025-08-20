@@ -97,7 +97,6 @@ async function handleStreamable(server: Server, req: http.IncomingMessage, res: 
   }
 
   if (req.method === 'OPTIONS') {
-    console.error('in OPTIONS');
     res.statusCode = 204;
     res.end();
     return;

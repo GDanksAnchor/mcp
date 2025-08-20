@@ -31,11 +31,9 @@ export async function createMCPServer(config: FullConfig, tools: Tool<any>[], br
   const allTools = config.vision ? visionTools : snapshotTools;
   const filteredTools = allTools.filter((tool: Tool<any>) => !config.capabilities || tool.capability === 'core' || config.capabilities.includes(tool.capability));
   const context = new Context(filteredTools, config, browserContextFactory);
-  
   // Ensure clean state by disposing any existing contexts
   await Context.disposeAll();
-  
-  const server = new Server({ name: 'Playwright', version: packageJSON.version }, {
+  const server = new Server({ name: 'BrowserMCP', version: packageJSON.version }, {
     capabilities: {
       tools: {},
     }

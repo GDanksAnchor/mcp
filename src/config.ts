@@ -69,7 +69,7 @@ const defaultConfig: FullConfig = {
   server: {},
   outputDir: path.join(os.tmpdir(), 'playwright-mcp-output', sanitizeForFilePath(new Date().toISOString())),
   vision: false,
-  apiKey: '',
+  apiKey: process.env.ANCHOR_API_KEY || undefined,
 };
 
 type BrowserUserConfig = NonNullable<Config['browser']>;
@@ -79,12 +79,12 @@ export type FullConfig = Config & {
     browserName: 'chromium' | 'firefox' | 'webkit';
     launchOptions: NonNullable<BrowserUserConfig['launchOptions']>;
     contextOptions: NonNullable<BrowserUserConfig['contextOptions']>;
-  },
-  network: NonNullable<Config['network']>,
+  };
+  network: NonNullable<Config['network']>;
   outputDir: string;
-  server: NonNullable<Config['server']>,
-  vision: boolean,
-  apiKey: string,
+  server: NonNullable<Config['server']>;
+  vision: boolean;
+  apiKey?: string;
 };
 
 export async function resolveConfig(config: Config): Promise<FullConfig> {
